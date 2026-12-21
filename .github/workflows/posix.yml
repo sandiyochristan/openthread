@@ -289,6 +289,8 @@ jobs:
         retention-days: 1
 
   upload-coverage:
+    env:
+      ARCHIVE_ONLY: ${{ github.event.repository.fork && secrets.CODECOV_TOKEN == '' }}
     needs:
     - expects-linux
     - pty-linux
@@ -313,7 +315,15 @@ jobs:
     - name: Combine Coverage
       run: |
         script/test combine_coverage
+    - name: Archive combined coverage for forks without Codecov
+      if: env.ARCHIVE_ONLY == 'true'
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: combined-coverage
+        path: final.info
+        if-no-files-found: error
     - name: Upload Coverage
+      if: env.ARCHIVE_ONLY != 'true'
       uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
       env:
         CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
