@@ -258,7 +258,7 @@ jobs:
         cd /tmp
         sudo apt-get update
         sudo apt-get --no-install-recommends install -y build-essential lib32z1 ninja-build gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
-        wget --tries 4 --no-check-certificate --quiet ${{ matrix.gcc_download_url }} -O gcc-arm
+        curl --fail --location --retry 4 --retry-all-errors --show-error --silent "${{ matrix.gcc_download_url }}" -o gcc-arm
         tar xf gcc-arm
     - name: Build
       env:
